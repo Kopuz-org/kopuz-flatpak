@@ -56,8 +56,7 @@
         "install -Dm755 -t $FLATPAK_DEST/bin target/release/kopuz target/release/kopuzd target/release/kopuzctl",
         "install -Dm644 data/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop",
         "install -Dm644 data/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml",
-        "install -Dm644 apps/kopuz/assets/logo.png $FLATPAK_DEST/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png",
-        "install -Dm644 apps/kopuz/assets/logo-128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png",
+        "install -Dm644 apps/kopuz/assets/logo.svg $FLATPAK_DEST/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg",
         "mkdir -p $FLATPAK_DEST/plugins"
       ],
       "sources": [
