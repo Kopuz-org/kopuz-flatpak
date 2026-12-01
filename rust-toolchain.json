@@ -1,0 +1,26 @@
+[
+  {
+    "type": "archive",
+    "url": "https://static.rust-lang.org/dist/rust-1.95.0-x86_64-unknown-linux-gnu.tar.xz",
+    "sha256": "2e0338f18ecbaa4a0f631b9e80e8b8e26bb6fe77dd5454fba8a70cf96c1e84a1",
+    "dest": "rust",
+    "only-arches": [
+      "x86_64"
+    ]
+  },
+  {
+    "type": "archive",
+    "url": "https://static.rust-lang.org/dist/rust-1.95.0-aarch64-unknown-linux-gnu.tar.xz",
+    "sha256": "094c9c36531911c5cc7dd6ab2d3069ab8dcd744d6239b0bda1387b243dfc391e",
+    "dest": "rust",
+    "only-arches": [
+      "aarch64"
+    ]
+  },
+  {
+    "type": "archive",
+    "url": "https://static.rust-lang.org/dist/rust-std-1.95.0-wasm32-wasip2.tar.xz",
+    "sha256": "68146eb4c887431379966efa21d75dc957f18bd1166239c1deaa53fe38cb9ab4",
+    "dest": "rust-std-wasm32-wasip2"
+  }
+]

@@ -1,64 +1,64 @@
 {
   "app-id": "moe.kopuz.kopuz",
-  "runtime": "org.gnome.Platform",
-  "runtime-version": "50",
-  "sdk": "org.gnome.Sdk",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "25.08",
+  "sdk": "org.freedesktop.Sdk",
   "command": "kopuz",
-  "sdk-extensions": [
-    "org.freedesktop.Sdk.Extension.node24",
-    "org.freedesktop.Sdk.Extension.rust-stable"
-  ],
-  "separate-locales": false,
+  "add-extensions": {
+    "moe.kopuz.kopuz.Plugin": {
+      "version": "25.08",
+      "directory": "plugins",
+      "subdirectories": true,
+      "no-autodownload": true,
+      "autodelete": true
+    }
+  },
   "finish-args": [
     "--share=ipc",
-    "--socket=fallback-x11",
+    "--share=network",
     "--socket=wayland",
+    "--socket=fallback-x11",
     "--socket=pulseaudio",
     "--device=dri",
-    "--share=network",
-    "--filesystem=xdg-music:ro",
+    "--filesystem=xdg-music",
     "--filesystem=xdg-download:ro",
     "--filesystem=xdg-run/discord-ipc-0",
-    "--filesystem=xdg-run/tray-icon:create",
+    "--filesystem=xdg-run/app/com.discordapp.Discord:create",
+    "--filesystem=xdg-run/app/dev.vencord.Vesktop:create",
     "--talk-name=org.freedesktop.Notifications",
-    "--talk-name=org.mpris.MediaPlayer2.*",
-    "--own-name=org.mpris.MediaPlayer2.kopuz",
     "--talk-name=org.freedesktop.secrets",
     "--talk-name=org.kde.StatusNotifierWatcher",
-    "--env=LD_LIBRARY_PATH=/app/lib"
+    "--own-name=org.mpris.MediaPlayer2.kopuz",
+    "--own-name=org.mpris.MediaPlayer2.kopuz.*",
+    "--env=KOPUZ_RUNTIME_DIR=app/moe.kopuz.kopuz",
+    "--env=KOPUZ_CONFIG_AUTO_CHECK_UPDATES=false"
   ],
-  "build-options": {
-    "strip": true,
-    "append-path": "/usr/lib/sdk/node24/bin:/usr/lib/sdk/rust-stable/bin"
-  },
   "modules": [
-    "flathub-submodules/libayatana-appindicator/libayatana-appindicator-gtk3.json",
-    "native-modules.json",
     {
       "name": "kopuz",
       "buildsystem": "simple",
       "build-options": {
-        "strip": true,
-        "prepend-path": "/run/build/kopuz/dioxus-cli",
+        "prepend-path": "/run/build/kopuz/toolchain/bin",
         "env": {
           "CARGO_HOME": "/run/build/kopuz/cargo",
           "CARGO_NET_OFFLINE": "true",
-          "NPM_CONFIG_LOGLEVEL": "info",
-          "XDG_CACHE_HOME": "/run/build/kopuz/flatpak-node/npm-cache",
-          "npm_config_nodedir": "/usr/lib/sdk/node24",
-          "npm_config_cache": "/run/build/kopuz/flatpak-node/npm-cache",
-          "npm_config_offline": "true",
+          "CARGO_TARGET_DIR": "/run/build/kopuz/target",
           "RUSTY_V8_ARCHIVE": "/run/build/kopuz/librusty.a.gz",
-          "RUSTFLAGS": "-L native=/app/lib"
+          "SQLX_OFFLINE": "true"
         }
       },
       "build-commands": [
-        "dx build --release --package kopuz --locked",
-        "install -Dm755 target/dx/kopuz/release/linux/app/kopuz $FLATPAK_DEST/bin/kopuz",
+        "rust/install.sh --prefix=/run/build/kopuz/toolchain --disable-ldconfig --components=rustc,cargo,rust-std-${FLATPAK_ARCH}-unknown-linux-gnu",
+        "rust-std-wasm32-wasip2/install.sh --prefix=/run/build/kopuz/toolchain --disable-ldconfig",
+        "bash scripts/pin-frontend.sh --no-lock apps/kopuz",
+        "cargo build --release --locked -p kopuz-kopuzd -p kopuz-ctl",
+        "cargo build --release --manifest-path apps/kopuz/Cargo.toml -p kopuz",
+        "install -Dm755 -t $FLATPAK_DEST/bin target/release/kopuz target/release/kopuzd target/release/kopuzctl",
         "install -Dm644 data/$FLATPAK_ID.desktop $FLATPAK_DEST/share/applications/$FLATPAK_ID.desktop",
         "install -Dm644 data/$FLATPAK_ID.metainfo.xml $FLATPAK_DEST/share/metainfo/$FLATPAK_ID.metainfo.xml",
-        "install -Dm644 crates/kopuz/assets/logo-512.png $FLATPAK_DEST/share/icons/hicolor/512x512/apps/$FLATPAK_ID.png",
-        "install -Dm644 crates/kopuz/assets/logo-128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png"
+        "install -Dm644 apps/kopuz/assets/logo.png $FLATPAK_DEST/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png",
+        "install -Dm644 apps/kopuz/assets/logo-128.png $FLATPAK_DEST/share/icons/hicolor/128x128/apps/$FLATPAK_ID.png",
+        "mkdir -p $FLATPAK_DEST/plugins"
       ],
       "sources": [
         {
@@ -72,10 +72,9 @@
             "tag-pattern": "^v(\\d+\\.\\d+\\.\\d+)$"
           }
         },
-        "dioxus-cli.json",
+        "rust-toolchain.json",
         "cargo-sources.json",
-        "librusty.json",
-        "npm-sources.json"
+        "librusty.json"
       ]
     }
   ]

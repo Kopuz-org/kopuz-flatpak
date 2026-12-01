@@ -28,8 +28,6 @@ jobs:
       # Checkout a repository with Flatpak manifests
       - name: Checkout
         uses: actions/checkout@v3
-        with:
-          submodules: true
 
       - name: Setup GPG
         if: ${{ github.event_name != 'pull_request' }}
@@ -39,24 +37,11 @@ jobs:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
 
-      - name: Install unzip
-        run: dnf install -y unzip
-
-      - name: Install runtimes (aarch64)
-        if: ${{ matrix.arch == 'aarch64' }}
+      # The manifest brings its own Rust, so the runtime and its SDK are all it installs.
+      - name: Install runtimes
         run: |
-          flatpak install --noninteractive org.gnome.Sdk/aarch64/50
-          flatpak install --noninteractive org.gnome.Platform/aarch64/50
-          flatpak install --noninteractive org.freedesktop.Sdk.Extension.node24/aarch64/25.08
-          flatpak install --noninteractive org.freedesktop.Sdk.Extension.rust-stable/aarch64/25.08
-
-      - name: Install runtimes (x86_64)
-        if: ${{ matrix.arch == 'x86_64' }}
-        run: |
-          flatpak install --noninteractive org.gnome.Sdk/x86_64/50
-          flatpak install --noninteractive org.gnome.Platform/x86_64/50
-          flatpak install --noninteractive org.freedesktop.Sdk.Extension.node24/x86_64/25.08
-          flatpak install --noninteractive org.freedesktop.Sdk.Extension.rust-stable/x86_64/25.08
+          flatpak install --noninteractive org.freedesktop.Sdk/${{ matrix.arch }}/25.08
+          flatpak install --noninteractive org.freedesktop.Platform/${{ matrix.arch }}/25.08
 
       # Flatter only emits index.flatpakrepo, so build the per-app .flatpakref
       # here from the same key the repository is signed with.
