@@ -64,8 +64,8 @@
         {
           "type": "git",
           "url": "https://github.com/Kopuz-org/kopuz.git",
-          "tag": "v1.3.0",
-          "commit": "cb4d58cc0e2b73b862631ba84c6315ac673ded2c",
+          "tag": "v1.4.0",
+          "commit": "6c2ddb77e4970fceceb00b74a85b8badad8cedec",
           "x-checker-data": {
             "type": "git",
             "is-main-source": true,
